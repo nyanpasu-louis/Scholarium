@@ -1,0 +1,38 @@
+/* Quiet Green · 静谧绿 */
+:root {
+  color-scheme: light;
+  --page-bg: #F4F6F4;
+  --paper: var(--page-bg);
+  --surface: var(--page-bg);
+  --surface-strong: #E7EDE8;
+  --ink: #222E27;
+  --ink-soft: #687D70;
+  --ink-secondary: color-mix(in srgb, var(--ink-soft) 86%, var(--ink));
+  --line: #C7D5CB;
+  --line-strong: #718477;
+  --accent: #7C9C85;
+  --accent-text: #46674F;
+  --focus: #507B5E;
+
+  --success: #426552;
+  --warn: #805A2E;
+  --error: #994638;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #1B1B1B;
+  --surface-strong: #2B2B2B;
+  --ink: #E6ECE8;
+  --ink-soft: #AAB9AF;
+  --ink-secondary: var(--ink-soft);
+  --line: #484848;
+  --line-strong: #6F8174;
+  --accent: #4F7B5D;
+  --accent-text: #A9CFB5;
+  --focus: var(--accent-text);
+
+  --success: #A0C5AB;
+  --warn: #DAB582;
+  --error: #E7A497;
+}

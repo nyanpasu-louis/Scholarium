@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Scholarium</title>
-<link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholarium</title>
+  <link rel="stylesheet" href="/static/theme.css">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="brand">
-        <span class="logo">Scholarium</span>
-      </div>
+      <h1 class="brand">Scholarium</h1>
       <div class="theme-switch" role="group" aria-label="主题模式">
         <button type="button" class="theme-option" data-theme-value="light" aria-pressed="true">浅色</button>
         <button type="button" class="theme-option" data-theme-value="dark" aria-pressed="false">深色</button>
@@ -20,121 +19,93 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Left column -->
-    <div class="left-panel">
-      <section class="panel control-panel" aria-labelledby="config-title">
+  <main class="workspace">
+    <div class="workspace-sidebar">
+      <section class="panel" aria-labelledby="config-title">
         <div class="panel-head">
-          <h2 class="panel-title" id="config-title">采集配置</h2>
+          <h2 id="config-title">采集配置</h2>
         </div>
         <div class="panel-body">
           <div class="field">
-            <label class="field-label" for="urls">教师主页 URL</label>
-            <textarea id="urls" rows="4" placeholder="粘贴教师主页 URL，每行一个&#10;例如：https://example.edu.cn/teacher/zhangsan"></textarea>
+            <label for="urls">教师主页 URL</label>
+            <textarea id="urls" rows="5" placeholder="https://example.edu.cn/teacher/zhangsan" aria-describedby="urls-hint" required></textarea>
+            <p class="field-hint" id="urls-hint">每行填写一个 URL</p>
           </div>
 
-          <button class="advanced-toggle" id="advanced-toggle" type="button" onclick="toggleAdvanced()" aria-expanded="false" aria-controls="advanced-params">
-            <span>高级设置</span>
-            <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-
-          <div class="advanced-params" id="advanced-params">
-            <div class="param-row">
-              <div class="param-group">
+          <details class="advanced">
+            <summary>高级设置</summary>
+            <div class="advanced-params">
+              <div class="field">
                 <label for="timeout">请求超时（秒）</label>
                 <input type="number" id="timeout" value="5" min="1" max="60" step="1">
               </div>
-              <div class="param-group">
+              <div class="field">
                 <label for="retries">最大重试次数</label>
                 <input type="number" id="retries" value="3" min="0" max="10" step="1">
               </div>
-            </div>
-            <div class="param-row">
-              <div class="param-group">
+              <div class="field">
                 <label for="delay_min">最小延迟（秒）</label>
                 <input type="number" id="delay_min" value="0.1" min="0" max="10" step="0.1">
               </div>
-              <div class="param-group">
+              <div class="field">
                 <label for="delay_max">最大延迟（秒）</label>
                 <input type="number" id="delay_max" value="0.5" min="0" max="10" step="0.1">
               </div>
-            </div>
-            <div class="param-row">
-              <div class="param-group">
+              <div class="field">
                 <label for="min_content_len">最小内容长度</label>
                 <input type="number" id="min_content_len" value="30" min="10" max="500" step="10">
               </div>
-              <div class="param-group">
+              <div class="field">
                 <label for="output_filename">输出文件名</label>
                 <input type="text" id="output_filename" value="teachers.xlsx">
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-run" type="button" onclick="startCrawl()">开始采集</button>
-            <button class="btn btn-secondary" id="btn-download" type="button" onclick="downloadExcel()" disabled>导出 Excel</button>
-          </div>
+          <button class="btn btn-primary run-button" id="btn-run" type="button" onclick="startCrawl()">开始采集</button>
         </div>
       </section>
 
-      <section class="panel log-panel" aria-label="运行日志">
+      <section class="panel log-panel" aria-labelledby="log-title">
         <div class="panel-head">
-          <h2 class="panel-title">运行日志</h2>
-          <span class="status-indicator" id="run-status" data-state="idle">
+          <h2 id="log-title">运行日志</h2>
+          <span class="status-indicator" id="run-status" data-state="idle" role="status">
             <span class="status-dot" aria-hidden="true"></span>
             <span class="status-text">待机</span>
           </span>
         </div>
-        <div class="panel-body log-body">
-          <div class="log-area" id="log-area">
-            <div class="log-placeholder" id="log-placeholder">点击“开始采集”后<br>运行日志将显示在此处</div>
-          </div>
-          <div class="stat-bar" id="stat-bar" style="display:none"></div>
+        <div class="log-area" id="log-area" role="log" aria-labelledby="log-title" tabindex="0">
+          <p class="log-placeholder" id="log-placeholder">暂无运行日志</p>
         </div>
+        <div class="stat-bar" id="stat-bar" hidden></div>
       </section>
     </div>
 
-    <!-- Right column -->
-    <div class="right-panel">
-      <section class="panel" id="right-empty">
-        <div class="right-empty">
-          <div class="empty-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-          </div>
-          <div class="empty-text">采集完成后<br>结果将显示在此处</div>
+    <section class="panel results-panel" aria-labelledby="results-title">
+      <div class="panel-head">
+        <h2 id="results-title">采集结果</h2>
+        <div class="results-toolbar">
+          <span class="results-summary" id="results-summary" role="status"></span>
+          <button class="btn" id="btn-download" type="button" onclick="downloadExcel()" disabled>导出 Excel</button>
         </div>
-      </section>
-
-      <section class="panel" id="results-panel" style="display:none" aria-labelledby="results-title">
-        <div class="panel-head">
-          <h2 class="panel-title" id="results-title">采集结果</h2>
-          <span class="results-summary" id="results-summary"></span>
-        </div>
-        <div class="results-table-wrapper">
-          <table id="results-table">
-            <thead>
-              <tr>
-                <th scope="col" class="col-content"><div class="th-head"><span class="th-label">教师简介</span><button class="th-copy-btn" type="button" onclick="copyColumn(0)">复制</button></div></th>
-                <th scope="col" class="col-email"><div class="th-head"><span class="th-label">邮箱</span><button class="th-copy-btn" type="button" onclick="copyColumn(1)">复制</button></div></th>
-                <th scope="col" class="col-status"><div class="th-head"><span class="th-label">状态</span><button class="th-copy-btn" type="button" onclick="copyColumn(2)">复制</button></div></th>
-              </tr>
-            </thead>
-            <tbody id="results-tbody"></tbody>
-          </table>
-        </div>
-        <div class="results-actions" id="results-actions">
-          <button class="btn btn-primary" id="btn-download-bottom" type="button" onclick="downloadExcel()">导出 Excel</button>
-        </div>
-      </section>
-    </div>
+      </div>
+      <div class="results-empty" id="right-empty">输入教师主页 URL 并开始采集</div>
+      <div class="results-table-wrapper" id="results-table-wrapper" role="region" aria-labelledby="results-title" tabindex="0" hidden>
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-content"><div class="th-head">教师简介<button class="th-copy-btn" type="button" aria-label="复制教师简介列" onclick="copyColumn(0)">复制</button></div></th>
+              <th scope="col" class="col-email"><div class="th-head">邮箱<button class="th-copy-btn" type="button" aria-label="复制邮箱列" onclick="copyColumn(1)">复制</button></div></th>
+              <th scope="col" class="col-status"><div class="th-head">状态<button class="th-copy-btn" type="button" aria-label="复制状态列" onclick="copyColumn(2)">复制</button></div></th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody"></tbody>
+        </table>
+      </div>
+      <p class="sr-only" id="copy-feedback" role="status"></p>
+    </section>
   </main>
 
-<script src="/static/script.js"></script>
+  <script src="/static/script.js"></script>
 </body>
 </html>

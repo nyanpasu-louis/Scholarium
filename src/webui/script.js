@@ -47,13 +47,17 @@
 
 const logArea = document.getElementById('log-area');
 const logPlaceholder = document.getElementById('log-placeholder');
+const urlInput = document.getElementById('urls');
 const btnRun = document.getElementById('btn-run');
 const btnDownload = document.getElementById('btn-download');
 const statBar = document.getElementById('stat-bar');
-const resultsPanel = document.getElementById('results-panel');
+const resultsTable = document.getElementById('results-table-wrapper');
 const rightEmpty = document.getElementById('right-empty');
 const resultsTbody = document.getElementById('results-tbody');
 const resultsSummary = document.getElementById('results-summary');
+const copyFeedback = document.getElementById('copy-feedback');
+const copyButtons = document.querySelectorAll('.th-copy-btn');
+const copyTimers = new WeakMap();
 
 let eventSource = null;
 var _allResults = [];
@@ -67,28 +71,38 @@ function setStatus(state, text) {
 }
 
 function appendLog(text, cls) {
-  if (logPlaceholder) logPlaceholder.style.display = 'none';
+  const atBottom = logArea.scrollHeight - logArea.scrollTop - logArea.clientHeight < 12;
+  logPlaceholder.hidden = true;
   const span = document.createElement('div');
   span.textContent = text;
   span.className = 'log-line' + (cls ? ' ' + cls : '');
   logArea.appendChild(span);
-  logArea.scrollTop = logArea.scrollHeight;
+  if (atBottom) logArea.scrollTop = logArea.scrollHeight;
 }
 
 function clearLog() {
   logArea.querySelectorAll('.log-line').forEach(el => el.remove());
-  if (logPlaceholder) logPlaceholder.style.display = '';
+  logPlaceholder.hidden = false;
 }
 
+urlInput.addEventListener('input', () => urlInput.setCustomValidity(''));
+
 async function startCrawl() {
-  const urls = document.getElementById('urls').value.trim();
-  if (!urls) { alert('请输入至少一个 URL'); return; }
+  const urls = urlInput.value.trim();
+  if (!urls) {
+    urlInput.setCustomValidity('请输入至少一个 URL');
+    urlInput.focus();
+    urlInput.reportValidity();
+    return;
+  }
 
   btnRun.disabled = true;
   btnDownload.disabled = true;
-  resultsPanel.style.display = 'none';
-  rightEmpty.style.display = '';
-  statBar.style.display = 'none';
+  resultsTable.hidden = true;
+  resultsSummary.textContent = '';
+  rightEmpty.hidden = false;
+  rightEmpty.textContent = '正在采集…';
+  statBar.hidden = true;
   clearLog();
   setStatus('running', '运行中');
   appendLog('正在启动采集任务…', 'status-warn');
@@ -111,15 +125,11 @@ async function startCrawl() {
     });
     if (!resp.ok) {
       const err = await resp.json();
-      appendLog('错误: ' + (err.error || '启动失败'), 'status-err');
-      setStatus('error', '已停止');
-      btnRun.disabled = false;
+      showRunError(err.error || '启动失败');
       return;
     }
   } catch(e) {
-    appendLog('连接失败: ' + e.message, 'status-err');
-    setStatus('error', '已停止');
-    btnRun.disabled = false;
+    showRunError('连接失败：' + e.message);
     return;
   }
 
@@ -133,8 +143,6 @@ async function startCrawl() {
     } else if (data.type === 'done') {
       eventSource.close();
       eventSource = null;
-      btnRun.disabled = false;
-      setStatus('done', '完成');
       fetchResults();
     }
   };
@@ -144,18 +152,23 @@ async function startCrawl() {
       eventSource.close();
       eventSource = null;
     }
-    btnRun.disabled = false;
-    setStatus('error', '已停止');
+    showRunError('运行日志连接中断');
   };
+}
+
+function showRunError(message) {
+  appendLog(message, 'status-err');
+  setStatus('error', '已停止');
+  rightEmpty.textContent = '采集中断，请查看运行日志';
+  btnRun.disabled = false;
 }
 
 async function fetchResults() {
   try {
     const resp = await fetch('/results');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
     const data = await resp.json();
     const results = data.results || [];
-    if (results.length === 0) return;
-
     _allResults = results;
 
     const hasC = results.filter(r => r.status === '').length;
@@ -163,20 +176,20 @@ async function fetchResults() {
     const dead = results.filter(r => r.status === '链接无效').length;
 
     statBar.innerHTML =
-      '<span>总计: <strong>' + results.length + '</strong></span>' +
-      '<span style="color:var(--success)">有内容: <strong>' + hasC + '</strong></span>' +
-      '<span style="color:var(--warn)">无内容: <strong>' + noC + '</strong></span>' +
-      '<span style="color:var(--error)">无效: <strong>' + dead + '</strong></span>';
-    statBar.style.display = 'flex';
+      '<span>总计 <strong>' + results.length + '</strong></span>' +
+      '<span class="status-ok">有内容 <strong>' + hasC + '</strong></span>' +
+      '<span class="status-warn">无内容 <strong>' + noC + '</strong></span>' +
+      '<span class="status-err">无效 <strong>' + dead + '</strong></span>';
+    statBar.hidden = false;
 
     resultsSummary.textContent = '共 ' + results.length + ' 条';
 
     var html = '';
     for (var i = 0; i < results.length; i++) {
       var r = results[i];
-      var statusText = r.status || '';
-      var statusCls = r.status === '链接无效' ? 'status-error' :
-                      r.status === '主页无内容' ? 'status-no-content' :
+      var statusText = r.status || '有内容';
+      var statusCls = r.status === '链接无效' ? 'status-err' :
+                      r.status === '主页无内容' ? 'status-warn' :
                       'status-ok';
 
       html += '<tr>' +
@@ -187,15 +200,17 @@ async function fetchResults() {
     }
     resultsTbody.innerHTML = html;
 
-    rightEmpty.style.display = 'none';
-    resultsPanel.style.display = 'flex';
-
-    if (data.output_file) {
-      btnDownload.disabled = false;
-      document.getElementById('btn-download-bottom').disabled = false;
-    }
+    rightEmpty.textContent = '本次采集无结果';
+    rightEmpty.hidden = results.length > 0;
+    resultsTable.hidden = results.length === 0;
+    btnDownload.disabled = results.length === 0 || !data.output_file;
+    setStatus('done', '完成');
   } catch(e) {
-    console.error(e);
+    appendLog('读取采集结果失败：' + e.message, 'status-err');
+    setStatus('error', '读取失败');
+    rightEmpty.textContent = '无法显示采集结果，请查看运行日志';
+  } finally {
+    btnRun.disabled = false;
   }
 }
 
@@ -203,15 +218,7 @@ function escHtml(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-function toggleAdvanced() {
-  var btn = document.getElementById('advanced-toggle');
-  var panel = document.getElementById('advanced-params');
-  var open = btn.classList.toggle('open');
-  panel.classList.toggle('open', open);
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-
-function copyColumn(colIdx) {
+async function copyColumn(colIdx) {
   var values = [];
   for (var i = 0; i < _allResults.length; i++) {
     var r = _allResults[i];
@@ -223,22 +230,22 @@ function copyColumn(colIdx) {
     }
     values.push(val);
   }
-  var text = values.join('\n');
-  navigator.clipboard.writeText(text).then(function() {
-    var btns = document.querySelectorAll('.th-copy-btn');
-    var btn = btns[colIdx];
-    if (btn) {
-      var orig = btn.textContent;
-      btn.textContent = '已复制';
-      btn.classList.add('copied');
-      setTimeout(function() {
-        btn.textContent = orig;
-        btn.classList.remove('copied');
-      }, 1500);
-    }
-  }).catch(function(err) {
-    console.error('复制失败:', err);
-  });
+  const button = copyButtons[colIdx];
+  let message;
+  try {
+    await navigator.clipboard.writeText(values.join('\n'));
+    message = '已复制';
+  } catch {
+    message = '复制失败';
+  }
+  copyFeedback.textContent = button.getAttribute('aria-label') + '：' + message;
+  button.textContent = message;
+  button.dataset.feedback = '';
+  clearTimeout(copyTimers.get(button));
+  copyTimers.set(button, setTimeout(() => {
+    button.textContent = '复制';
+    delete button.dataset.feedback;
+  }, 1500));
 }
 
 function downloadExcel() {

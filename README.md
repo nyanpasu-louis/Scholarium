@@ -9,57 +9,28 @@
 - 实时日志与统计：总计、有内容、无内容、无效
 - 结果表格预览，支持按列复制
 - 导出 xlsx 文件
-- 主题切换：浅色、深色、跟随浏览器，默认浅色
+- 静谧绿界面，支持浅色、深色和跟随浏览器，默认浅色
 
-## 目录结构
+## 启动
 
-```text
-scholarium/
-├─ src/
-│  ├─ Main.py            Flask 应用与 Web 路由
-│  ├─ crawler.py         网页请求（重试、随机 UA、随机延迟）
-│  ├─ extractor.py       简介与邮箱提取
-│  ├─ writer.py          Excel 输出
-│  ├─ utils.py           日志与通用工具
-│  ├─ webui/             前端页面（index.html / style.css / script.js）
-│  └─ res/               字体文件与依赖清单
-├─ start_windows.ps1     Windows 启动脚本
-├─ start_unix.sh         macOS / Linux 启动脚本
-└─ README.md
-```
+### 从源码运行（Windows / macOS / Linux）
 
-## 环境要求
-
-- Python 3.9 或更高版本
-- 可访问目标网站的网络
-- 桌面环境（启动后自动打开浏览器）
-
-## 快速开始
-
-启动脚本会依次完成：检查 Python 版本、创建或修复 .venv 虚拟环境、安装缺失依赖、检查 5080 端口，然后启动 Web UI。
-
-### Windows
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\start_windows.ps1
-```
-
-在资源管理器中右键 start_windows.ps1，选择“使用 PowerShell 运行”亦可。
-
-### macOS / Linux
+需要 Python 3.9 或更高版本。在仓库根目录运行：
 
 ```bash
-bash start_unix.sh
+python -m pip install -r src/res/requirements.txt
+python src/Main.py
 ```
 
-首次使用可赋予执行权限：
+服务启动后会自动打开浏览器。也可手动访问 `http://127.0.0.1:5080`。按 Ctrl+C 停止服务。
 
-```bash
-chmod +x start_unix.sh
-./start_unix.sh
-```
+### Windows 独立窗口
 
-停止服务：在运行脚本的终端按 Ctrl+C。
+如果已取得 `Scholarium.exe`，双击即可启动。终端会显示解包进度，检查内置依赖并确认本地服务可访问，然后打开独立 WebUI 窗口。关闭窗口或在终端按 Ctrl+C 即可退出。
+
+- 支持 64 位 Windows 10 / 11，使用 Microsoft Edge WebView2 Runtime。
+- EXE 内置 Python 和项目依赖，并支持 Windows 高 DPI 缩放。
+- 采集需要联网。导出的 `.xlsx` 通过应用窗口下载。
 
 ## 使用
 
@@ -92,13 +63,8 @@ Excel 包含三列：教师简介、邮箱、状态。
 
 ## 常见问题
 
-- 端口 5080 被占用：关闭占用该端口的程序后重试；如需更换端口，修改 src/Main.py 中的 port。
-- 虚拟环境创建失败（Debian / Ubuntu）：先执行 sudo apt install python3-venv。
-- 依赖安装失败：检查网络，或手动执行：
-  - Windows：.venv\Scripts\python.exe -m pip install -r src\res\requirements.txt
-  - macOS / Linux：.venv/bin/python -m pip install -r src/res/requirements.txt
-- 大量“链接无效”：确认 URL 可公开访问且未限制访问频率；脚本默认禁用系统代理，如需通过代理访问，请调整 src/crawler.py 中的 trust_env 设置。
-- 浏览器未自动打开：手动访问 http://127.0.0.1:5080。
+- 大量“链接无效”：确认 URL 可公开访问且未限制访问频率；程序默认禁用系统代理。如需通过代理访问，可调整 `src/crawler.py` 中的 `trust_env` 设置。
+- 独立窗口无法打开：查看终端提示，确认 Microsoft Edge WebView2 Runtime 可用。
 
 ## 说明
 
