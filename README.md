@@ -69,3 +69,7 @@ Excel 包含三列：教师简介、邮箱、状态。
 ## 说明
 
 采集请求间默认带随机延迟，请遵守目标站点的访问频率要求与 robots 协议。本项目仅用于学术信息整理，请勿用于未经授权的批量抓取。
+
+## 电子宠物
+
+![Stone Badge](https://stone.professorlee.work/api/stone/nyanpasu-louis/Scholarium)
