@@ -1,6 +1,6 @@
 # Scholarium
 
-批量采集高校教师主页的教师简介与邮箱，提供 C# / WinUI 3 桌面界面和原版 Web 界面，并支持导出 Excel。
+批量采集高校教师主页的教师简介与邮箱，提供 C# / WinUI 3 桌面界面，并支持导出 Excel。
 
 ## 功能
 
@@ -12,22 +12,11 @@
 
 ## 启动
 
-### 原版 Web 界面（Windows / macOS / Linux）
-
-需要 Python 3.9 或更高版本。在仓库根目录运行：
-
-```bash
-python -m pip install -r requirements.txt
-python src/Main.py
-```
-
-服务启动后会自动打开浏览器。也可手动访问 `http://127.0.0.1:5080`。按 Ctrl+C 停止服务。
-
 ### Windows 桌面版
 
 在 Windows 10 2004 或更高版本、Windows 11（x64）上打开 `dist/Scholarium/Scholarium.exe`。移动应用时请保留整个 Scholarium 目录。发布包包含 .NET、Windows App SDK、Python 和采集依赖。
 
-桌面版使用 C# 和 WinUI 3，主题自动跟随 Windows 的深浅色设置。采集和导出由独立 Python 进程完成，通过标准输入输出交换 JSON，无需启动 Web 服务。导出时选择保存位置。
+桌面版使用 C# 和 WinUI 3，主题自动跟随 Windows 的深浅色设置。采集和导出由独立 Python 进程完成，通过标准输入输出交换 JSON。导出时选择保存位置。
 
 ### 重新编译桌面版
 

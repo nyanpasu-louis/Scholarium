@@ -16,19 +16,13 @@ def main():
         send(saved=True)
         return
 
-    from src import Main
+    from src.Main import run_crawl
+    from src.utils import logger
 
-    # The web app normally sends each message to both stdout and its SSE queue.
-    # Here the pipe replaces both destinations.
-    class DesktopEvents:
-        def put(self, message):
-            if message != "__DONE__":
-                send(log=message)
-
-    Main._original_logger_info = lambda message: None
-    Main._sse_queue = DesktopEvents()
-    Main._run_crawl(**request)
-    send(rows=Main._results)
+    logger.info = lambda message: send(log=message)
+    # The desktop save dialog handles the export name.
+    request.pop("output_filename", None)
+    send(rows=run_crawl(**request))
 
 
 if __name__ == "__main__":

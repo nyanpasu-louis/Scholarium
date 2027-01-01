@@ -38,7 +38,7 @@ def bundle(name):
             bundle(req.name)
 
 
-for name in ("Flask", "requests", "beautifulsoup4", "trafilatura", "openpyxl", "pdfplumber", "lxml_html_clean"):
+for name in ("requests", "beautifulsoup4", "trafilatura", "openpyxl", "pdfplumber", "lxml_html_clean"):
     bundle(name)
 (target / "src").mkdir(exist_ok=True)
 for path in (root / "src").glob("*.py"):
