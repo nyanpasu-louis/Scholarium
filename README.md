@@ -1,6 +1,6 @@
 # Scholarium
 
-批量采集高校教师主页的教师简介与邮箱，提供 C# / WinUI 3 桌面界面，并支持导出 Excel。
+批量采集高校教师主页的教师简介与邮箱，并支持导出 Excel。
 
 ## 功能
 
@@ -10,24 +10,6 @@
 - 结果表格预览，支持按列复制
 - 导出 xlsx 文件
 
-## 启动
-
-### Windows 桌面版
-
-在 Windows 10 2004 或更高版本、Windows 11（x64）上打开 `dist/Scholarium/Scholarium.exe`。移动应用时请保留整个 Scholarium 目录。发布包包含 .NET、Windows App SDK、Python 和采集依赖。
-
-桌面版使用 C# 和 WinUI 3，主题自动跟随 Windows 的深浅色设置。采集和导出由独立 Python 进程完成，通过标准输入输出交换 JSON。导出时选择保存位置。
-
-### 重新编译桌面版
-
-在 Windows x64 上安装 .NET 8 SDK 或更高版本及官方 Python 3.12 x64，在项目根目录执行以下 PowerShell 命令。首次构建需访问 NuGet。建议使用干净的 Python 虚拟环境。
-
-```powershell
-python -m pip install -r requirements.txt
-.\publish.ps1
-```
-
-脚本发布到 `dist/Scholarium`，打包当前 Python 环境中的所需依赖，再运行 `desktop/smoke.py`。该测试使用本地样例页面并核对导出的 Excel。
 
 ## 使用
 
