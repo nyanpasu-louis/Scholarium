@@ -1,0 +1,8 @@
+Flask
+requests
+beautifulsoup4
+trafilatura
+lxml_html_clean
+pdfplumber
+openpyxl
+packaging

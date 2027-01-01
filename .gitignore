@@ -26,3 +26,7 @@ start_unix.sh
 .idea/
 .DS_Store
 Thumbs.db
+
+desktop/bin/
+desktop/obj/
+*.lnk

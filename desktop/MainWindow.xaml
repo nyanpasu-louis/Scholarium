@@ -1,0 +1,110 @@
+<Window x:Class="Scholarium.MainWindow" Title="Scholarium"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Grid x:Name="Root" RowDefinitions="Auto,*" Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
+  <Grid x:Name="Header" ColumnDefinitions="*,150">
+   <Grid x:Name="DragArea" Background="Transparent" Height="56">
+    <TextBlock x:Name="Brand" Margin="18,0,0,0" Text="Scholarium" Style="{StaticResource TitleTextBlockStyle}" FontSize="24" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+   </Grid>
+</Grid>
+  <ScrollViewer Grid.Row="1" x:Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled">
+   <Grid x:Name="Workspace" Margin="16,4,16,16" ColumnDefinitions="338,*" RowDefinitions="Auto,Auto,Auto">
+    <Border x:Name="Config" Style="{StaticResource Panel}" Padding="16">
+     <StackPanel x:Name="ConfigForm" Spacing="12">
+      <TextBlock Text="采集配置" Style="{StaticResource Heading}"/>
+      <TextBox x:Name="Urls" Header="教师主页 URL" AcceptsReturn="True" TextWrapping="Wrap" Height="118"
+       ScrollViewer.VerticalScrollBarVisibility="Auto" PlaceholderText="https://example.edu.cn/teacher/zhangsan"/>
+      <TextBlock Text="每行填写一个 URL" Margin="0,-7,0,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}"/>
+      <Expander Header="高级设置" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8">
+       <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="10">
+        <NumberBox x:Name="Timeout" Header="请求超时（秒）" Minimum="1" Maximum="60" Value="5" SpinButtonPlacementMode="Compact"/>
+        <NumberBox x:Name="Retries" Grid.Column="1" Header="最大重试次数" Minimum="0" Maximum="10" Value="3" SpinButtonPlacementMode="Compact"/>
+        <NumberBox x:Name="DelayMin" Grid.Row="1" Header="最小延迟（秒）" Minimum="0" Maximum="10" SmallChange="0.1" Value="0.1" SpinButtonPlacementMode="Compact"/>
+        <NumberBox x:Name="DelayMax" Grid.Row="1" Grid.Column="1" Header="最大延迟（秒）" Minimum="0" Maximum="10" SmallChange="0.1" Value="0.5" SpinButtonPlacementMode="Compact"/>
+        <NumberBox x:Name="MinLength" Grid.Row="2" Header="最小内容长度" Minimum="10" Maximum="500" Value="30" SmallChange="10" SpinButtonPlacementMode="Compact"/>
+        <TextBox x:Name="Filename" Grid.Row="2" Grid.Column="1" Header="输出文件名" Text="teachers.xlsx"/>
+       </Grid>
+      </Expander>
+      <Button x:Name="Start" Content="开始采集" HorizontalAlignment="Stretch" Height="38" Style="{StaticResource AccentButtonStyle}" Click="Run"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="Logs" Grid.Row="1" Style="{StaticResource Panel}" Padding="16" MinHeight="230">
+     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+      <Grid>
+       <TextBlock Text="运行日志" Style="{StaticResource Heading}"/>
+       <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="6">
+        <Ellipse x:Name="Dot" Width="8" Height="8" Fill="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <TextBlock x:Name="Status" Text="待机" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+       </StackPanel>
+      </Grid>
+      <ListView x:Name="Lines" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="False">
+       <ListView.ItemContainerStyle>
+        <Style TargetType="ListViewItem">
+         <Setter Property="MinHeight" Value="18"/>
+         <Setter Property="Padding" Value="0"/>
+         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+       </ListView.ItemContainerStyle>
+       <ListView.ItemTemplate><DataTemplate>
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="13" FontFamily="Consolas, Microsoft YaHei UI"/>
+       </DataTemplate></ListView.ItemTemplate>
+      </ListView>
+      <TextBlock Grid.Row="1" x:Name="LogHint" Text="暂无运行日志" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+      <Grid x:Name="Stats" Grid.Row="2" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="6" Visibility="Collapsed">
+       <TextBlock x:Name="Total"/>
+       <TextBlock x:Name="Good" Grid.Column="1" Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+       <TextBlock x:Name="Missing" Grid.Row="1" Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
+       <TextBlock x:Name="Invalid" Grid.Row="1" Grid.Column="1" Foreground="{ThemeResource SystemFillColorCriticalBrush}"/>
+      </Grid>
+     </Grid>
+    </Border>
+    <Border x:Name="Results" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource Panel}">
+     <Grid RowDefinitions="Auto,*">
+      <Grid Margin="16,12">
+       <TextBlock Text="采集结果" Style="{StaticResource Heading}"/>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <TextBlock x:Name="Summary" VerticalAlignment="Center"/>
+        <Button x:Name="Export" IsEnabled="False" Click="Save" Content="导出 Excel"/>
+       </StackPanel>
+      </Grid>
+      <TextBlock x:Name="Empty" Grid.Row="1" Text="输入教师主页 URL 并开始采集" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+      <Grid Grid.Row="1" x:Name="Table" Visibility="Collapsed">
+       <Grid RowDefinitions="Auto,*">
+        <Grid x:Name="ColumnHeaders" ColumnDefinitions="52*,28*,20*" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Padding="12,6">
+         <StackPanel Grid.Column="0" Spacing="6" Orientation="Horizontal">
+          <TextBlock Text="教师简介" VerticalAlignment="Center" FontWeight="SemiBold"/>
+          <Button Content="复制" AutomationProperties.Name="复制教师简介列" Tag="0" HorizontalAlignment="Left" Padding="6,3" FontSize="12" Click="Copy"/>
+         </StackPanel>
+         <StackPanel Grid.Column="1" Spacing="6" Orientation="Horizontal">
+          <TextBlock Text="邮箱" VerticalAlignment="Center" FontWeight="SemiBold"/>
+          <Button Content="复制" AutomationProperties.Name="复制邮箱列" Tag="1" HorizontalAlignment="Left" Padding="6,3" FontSize="12" Click="Copy"/>
+         </StackPanel>
+         <StackPanel Grid.Column="2" Spacing="6" Orientation="Horizontal">
+          <TextBlock Text="状态" VerticalAlignment="Center" FontWeight="SemiBold"/>
+          <Button Content="复制" AutomationProperties.Name="复制状态列" Tag="2" HorizontalAlignment="Left" Padding="6,3" FontSize="12" Click="Copy"/>
+         </StackPanel>
+        </Grid>
+        <ListView x:Name="Rows" Grid.Row="1" SelectionMode="None">
+         <ListView.ItemContainerStyle>
+          <Style TargetType="ListViewItem">
+           <Setter Property="Padding" Value="0"/>
+           <Setter Property="Margin" Value="0"/>
+           <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+          </Style>
+         </ListView.ItemContainerStyle>
+         <ListView.ItemTemplate><DataTemplate>
+          <Grid ColumnDefinitions="52*,28*,20*" Padding="12" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+           <TextBlock Text="{Binding Content}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0,0,12,0"/>
+           <TextBlock Grid.Column="1" Text="{Binding Email}" TextWrapping="Wrap" IsTextSelectionEnabled="True" Margin="0,0,10,0"/>
+           <TextBlock Grid.Column="2" Text="{Binding Label}" Foreground="{Binding Color}" IsTextSelectionEnabled="True"/>
+          </Grid>
+         </DataTemplate></ListView.ItemTemplate>
+        </ListView>
+       </Grid>
+      </Grid>
+     </Grid>
+    </Border>
+   </Grid>
+  </ScrollViewer>
+ </Grid>
+</Window>

@@ -1,6 +1,6 @@
 # Scholarium
 
-批量采集高校教师主页的教师简介与邮箱，提供 Web 界面操作，并支持导出 Excel。
+批量采集高校教师主页的教师简介与邮箱，提供 C# / WinUI 3 桌面界面和原版 Web 界面，并支持导出 Excel。
 
 ## 功能
 
@@ -12,24 +12,33 @@
 
 ## 启动
 
-### 从源码运行（Windows / macOS / Linux）
+### 原版 Web 界面（Windows / macOS / Linux）
 
 需要 Python 3.9 或更高版本。在仓库根目录运行：
 
 ```bash
-python -m pip install -r src/res/requirements.txt
+python -m pip install -r requirements.txt
 python src/Main.py
 ```
 
 服务启动后会自动打开浏览器。也可手动访问 `http://127.0.0.1:5080`。按 Ctrl+C 停止服务。
 
-### Windows 独立窗口
+### Windows 桌面版
 
-如果已取得 `Scholarium.exe`，双击即可启动。终端会显示解包进度，检查内置依赖并确认本地服务可访问，然后打开独立 WebUI 窗口。关闭窗口或在终端按 Ctrl+C 即可退出。
+在 Windows 10 2004 或更高版本、Windows 11（x64）上打开 `dist/Scholarium/Scholarium.exe`。移动应用时请保留整个 Scholarium 目录。发布包包含 .NET、Windows App SDK、Python 和采集依赖。
 
-- 支持 64 位 Windows 10 / 11，使用 Microsoft Edge WebView2 Runtime。
-- EXE 内置 Python 和项目依赖，并支持 Windows 高 DPI 缩放。
-- 采集需要联网。导出的 `.xlsx` 通过应用窗口下载。
+桌面版使用 C# 和 WinUI 3，主题自动跟随 Windows 的深浅色设置。采集和导出由独立 Python 进程完成，通过标准输入输出交换 JSON，无需启动 Web 服务。导出时选择保存位置。
+
+### 重新编译桌面版
+
+在 Windows x64 上安装 .NET 8 SDK 或更高版本及官方 Python 3.12 x64，在项目根目录执行以下 PowerShell 命令。首次构建需访问 NuGet。建议使用干净的 Python 虚拟环境。
+
+```powershell
+python -m pip install -r requirements.txt
+.\publish.ps1
+```
+
+脚本发布到 `dist/Scholarium`，打包当前 Python 环境中的所需依赖，再运行 `desktop/smoke.py`。该测试使用本地样例页面并核对导出的 Excel。
 
 ## 使用
 
@@ -63,7 +72,7 @@ Excel 包含三列：教师简介、邮箱、状态。
 ## 常见问题
 
 - 大量“链接无效”：确认 URL 可公开访问且未限制访问频率；程序默认禁用系统代理。如需通过代理访问，可调整 `src/crawler.py` 中的 `trust_env` 设置。
-- 独立窗口无法打开：查看终端提示，确认 Microsoft Edge WebView2 Runtime 可用。
+- 独立窗口无法打开：确认系统版本符合要求，并检查是否已完整解压发布目录。
 
 ## 说明
 
